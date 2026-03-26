@@ -1,0 +1,31 @@
+@{
+    Layout = null;
+    // msg comes from ErrorController ViewBag
+    // which already passes the localized message
+    string msg = ViewBag.Message as string
+        ?? "The survey link you followed is invalid " +
+           "or no longer available.";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Error</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/pages/error-index.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="error-card">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h4 class="fw-bold text-danger mb-2">
+            Survey Not Available
+        </h4>
+        <p class="text-muted">@msg</p>
+    </div>
+</body>
+</html>

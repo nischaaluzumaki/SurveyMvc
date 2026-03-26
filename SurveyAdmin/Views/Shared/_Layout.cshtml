@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0,
+                   maximum-scale=1.0" />
+    <title>
+        @ViewData["Title"] — @ViewBag.SystemName
+    </title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles",
+        required: false)
+</head>
+<body>
+
+    @* ── Top Nav ───────────────────────────────── *@
+    @if (ViewBag.HideNav != true)
+    {
+        var words = ViewBag.Words as
+            Dictionary<string, string> ?? new();
+        string W(string k) =>
+            words.TryGetValue(k, out var v) ? v : k;
+
+        int currentLang =
+            (int)(ViewBag.LanguageId ?? 1);
+
+        @* ── ViewBag.ControllerName is UPPERCASE
+           (e.g. "SURVEY", "QUESTION").
+           Url.Action needs PascalCase ("Survey").
+           Map it here once.                    ── *@
+        string ctrlUpper =
+            (ViewBag.ControllerName as string)
+            ?? "SURVEY";
+
+string navController =
+    ViewBag.ControllerNamePascal as string ?? "Survey";
+
+        string navAction = "List";
+
+        <div class="nav-outer">
+
+            @* ── Single nav bar row ─────────────── *@
+            <nav class="top-nav">
+
+                @* Brand *@
+                <span class="top-nav-brand">
+                    <i class="fas fa-clipboard-list
+                               me-1"></i>
+                    @W("SurveyAdmin")
+                </span>
+
+                @* ── Desktop: pills + right side ──── *@
+                <div class="nav-desktop
+                             d-none d-md-flex">
+
+                    <div class="nav-pills-custom">
+                        <a href="@Url.Action(
+                                    "List", "Survey")"
+                           class="@(ctrlUpper == "SURVEY"
+                                       ? "active" : "")">
+                            <i class="fas fa-list me-1">
+                            </i>
+                            @W("Surveys")
+                        </a>
+                        <a href="@Url.Action(
+                                    "List", "Question")"
+                           class="@(ctrlUpper == "QUESTION"
+                                       ? "active" : "")">
+                            <i class="fas fa-question-circle
+                                       me-1"></i>
+                            @W("Questions")
+                        </a>
+                    </div>
+
+                    @* Spacer *@
+                    <div class="flex-grow-1"></div>
+
+                    @* Language switcher *@
+                    <div class="lang-switcher">
+                        @foreach (var lang in
+                            Common.LanguageProvider.All)
+                        {
+                            <a href="@Url.Action(
+                                        navAction,
+                                        navController,
+                                        new { adminLang =
+                                            lang.Id })"
+                               class="lang-btn-nav
+                                      @(currentLang ==
+                                        lang.Id
+                                        ? "active" : "")">
+                                @lang.Flag @lang.Name
+                            </a>
+                        }
+                    </div>
+
+                    <span class="divider">|</span>
+
+                    @if (!string.IsNullOrEmpty(
+                        ViewBag.CompanyName?.ToString()))
+                    {
+                        <span class="user-info">
+                            <i class="fas fa-building
+                                       me-1"></i>
+                            @ViewBag.CompanyName
+                        </span>
+                    }
+
+                    @if (!string.IsNullOrEmpty(
+                        ViewBag.ShopName?.ToString()))
+                    {
+                        <span class="divider">|</span>
+                        <span class="user-info">
+                            <i class="fas fa-store me-1">
+                            </i>
+                            @ViewBag.ShopName
+                        </span>
+                    }
+
+                    <span class="divider">|</span>
+
+                    <span class="user-info">
+                        <i class="fas fa-user me-1"></i>
+                        @ViewBag.UserId
+                    </span>
+
+                    @if ((bool)(ViewBag.IsCompanyAuth
+                                ?? false))
+                    {
+                        <span class="auth-badge company">
+                            @W("CompanyAuth")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="auth-badge shop">
+                            @W("ShopAuth")
+                        </span>
+                    }
+
+                    <span class="divider">|</span>
+
+                    <a href="@Url.Action(
+                                "Logout", "Auth")"
+                       class="btn btn-sm btn-light"
+                       style="font-size:0.78rem;
+                              padding:3px 10px;">
+                        <i class="fas fa-sign-out-alt
+                                   me-1"></i>
+                        @W("Logout")
+                    </a>
+                </div>
+
+                @* ── Mobile: hamburger only ─────────── *@
+                <button class="nav-toggle d-md-none"
+                        id="navToggle"
+                        type="button"
+                        aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+            </nav>
+
+            @* ── Mobile drawer — below nav bar ──────── *@
+            <div class="nav-drawer d-md-none"
+                 id="navDrawer">
+
+                @* Nav links *@
+                <div class="nav-pills-custom">
+                    <a href="@Url.Action(
+                                "List", "Survey")"
+                       class="@(ctrlUpper == "SURVEY"
+                                   ? "active" : "")">
+                        <i class="fas fa-list me-1"></i>
+                        @W("Surveys")
+                    </a>
+                    <a href="@Url.Action(
+                                "List", "Question")"
+                       class="@(ctrlUpper == "QUESTION"
+                                   ? "active" : "")">
+                        <i class="fas fa-question-circle
+                                   me-1"></i>
+                        @W("Questions")
+                    </a>
+                </div>
+
+                @* Language switcher *@
+                <div class="lang-switcher">
+                    @foreach (var lang in
+                        Common.LanguageProvider.All)
+                    {
+                        <a href="@Url.Action(
+                                    navAction,
+                                    navController,
+                                    new { adminLang =
+                                        lang.Id })"
+                           class="lang-btn-nav
+                                  @(currentLang ==
+                                    lang.Id
+                                    ? "active" : "")">
+                            @lang.Flag @lang.Name
+                        </a>
+                    }
+                </div>
+
+                @* User info + logout *@
+                <div class="user-row">
+                    <i class="fas fa-user me-1"></i>
+                    <span>@ViewBag.UserId</span>
+
+                    @if ((bool)(ViewBag.IsCompanyAuth
+                                ?? false))
+                    {
+                        <span class="auth-badge company">
+                            @W("CompanyAuth")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="auth-badge shop">
+                            @W("ShopAuth")
+                        </span>
+                    }
+
+                    @if (!string.IsNullOrEmpty(
+                        ViewBag.CompanyName?.ToString()))
+                    {
+                        <span style="opacity:0.7;">
+                            @ViewBag.CompanyName
+                        </span>
+                    }
+
+                    <a href="@Url.Action(
+                                "Logout", "Auth")"
+                       class="btn btn-sm btn-light ms-auto"
+                       style="font-size:0.78rem;
+                              padding:3px 10px;">
+                        <i class="fas fa-sign-out-alt
+                                   me-1"></i>
+                        @W("Logout")
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    }
+
+    @* ── Page body ────────────────────────────────── *@
+    @RenderBody()
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="~/js/layout.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts",
+        required: false)
+
+</body>
+</html>

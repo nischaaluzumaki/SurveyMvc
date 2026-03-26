@@ -1,0 +1,66 @@
+@model Survey.ViewModels.SurveyCompleteViewModel
+@using Common
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0,
+                   maximum-scale=1.0" />
+    <title>@Model.W("CompleteTitle")</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/pages/survey-complete.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="complete-card">
+
+        <div class="check-circle">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h3>@Model.W("ThankYou")</h3>
+
+        <div class="survey-id-badge">
+            <i class="fas fa-hashtag me-1"></i>
+            @Model.W("SurveyId"): @Model.SurveyId
+        </div>
+
+        <p class="submitted-at">
+            <i class="fas fa-clock me-1"></i>
+            @Model.SubmittedAt
+        </p>
+
+        <a href="@Url.Action("Index", "Survey",
+                     new { shopId = Model.ShopId })"
+           class="btn-another">
+            <i class="fas fa-plus me-2"></i>
+            @Model.W("SubmitAnother")
+        </a>
+
+        @* ── Language switcher ─────────────────── *@
+        <div class="lang-switcher">
+            @foreach (var lang in LanguageProvider.All)
+            {
+                <a href="@Url.Action("Index", "Survey",
+                             new {
+                                 shopId = Model.ShopId,
+                                 lang   = lang.Id
+                             })"
+                   class="lang-btn">
+                    @lang.Flag @lang.Name
+                </a>
+            }
+        </div>
+
+    </div>
+
+</body>
+</html>

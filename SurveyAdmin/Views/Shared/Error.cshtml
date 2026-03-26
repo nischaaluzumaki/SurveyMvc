@@ -1,0 +1,72 @@
+@{
+    Layout = null;
+    int statusCode = ViewData["statusCode"] != null
+        ? (int)ViewData["statusCode"] : 500;
+    string msg = ViewData["msg"]?.ToString()
+        ?? "A system error has occurred.<br/>Please contact the administrator.";
+    string title = ViewBag.Title ?? "System Error";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+    <title>@title — SurveyAdmin</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/pages/shared-error.css" asp-append-version="true" />
+</head>
+<body>
+
+    @{
+        // Pick icon per status code
+        string icon = statusCode switch
+        {
+            400 => "fas fa-exclamation-circle",
+            401 => "fas fa-user-lock",
+            403 => "fas fa-ban",
+            404 => "fas fa-search",
+            503 => "fas fa-tools",
+            _ => "fas fa-exclamation-triangle"
+        };
+
+        // CSS class for color theme
+        string colorClass = statusCode switch
+        {
+            400 => "s-400",
+            401 => "s-401",
+            403 => "s-403",
+            404 => "s-404",
+            503 => "s-503",
+            _ => "s-500"
+        };
+    }
+
+    <div class="error-card @colorClass">
+
+        <div class="error-icon">
+            <i class="@icon"></i>
+        </div>
+
+        <div class="status-code">@statusCode</div>
+
+        <p class="error-title">@title</p>
+
+        <p class="error-msg text-muted">
+            @Html.Raw(msg)
+        </p>
+
+        <a href="/Auth/Login" class="btn-back">
+            <i class="fas fa-arrow-left me-2"></i>
+            Back to Login
+        </a>
+
+    </div>
+
+</body>
+</html>
+
+

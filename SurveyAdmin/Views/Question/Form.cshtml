@@ -1,0 +1,565 @@
+@model SurveyAdmin.ViewModels.Question.QuestionFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew
+        ? Model.W("NewQuestionTitle")
+        : Model.W("EditQuestionTitle");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/question-form.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h5>
+        <i class="fas fa-question-circle me-2"></i>
+        @ViewData["Title"]
+        @if (!Model.IsNew)
+        {
+            <span style="font-size:0.8rem;
+                             opacity:0.75;
+                             margin-left:6px;">
+                Q.@Model.QuestionId —
+                @Model.SelectedShopId
+            </span>
+        }
+    </h5>
+    <a asp-action="List"
+       asp-route-selectedShopId="@Model.SelectedShopId"
+       class="btn btn-sm btn-light">
+        <i class="fas fa-arrow-left me-1"></i>
+        @Model.W("BackToList")
+    </a>
+</div>
+
+<div id="questionFormRoot"
+     data-saved-reserve="@Model.Reserve"
+     data-error-field="@Model.ErrorField"
+     class="container-fluid py-2 px-2 px-md-3"
+     style="max-width:700px;">
+    @{
+        bool isSubContentError =
+            !string.IsNullOrEmpty(Model.ErrorField) &&
+            Model.ErrorField.StartsWith("sub_content_");
+    }
+
+    @if (Model.HasError && !isSubContentError)
+    {
+        <div class="validation-card validation-error">
+            <div>
+                <i class="fas fa-circle-exclamation me-1"></i>
+                @Model.ErrorMsg
+            </div>
+        </div>
+    }
+
+    @if (Model.HasAlert && !isSubContentError)
+    {
+        <div class="validation-card validation-info">
+            <div>
+                <i class="fas fa-triangle-exclamation me-1"></i>
+                @Model.AlertMsg
+            </div>
+        </div>
+    }
+
+    @* ════════════════════════════════════════════
+       MAIN QUESTION FORM
+    ════════════════════════════════════════════ *@
+    <div class="form-card mt-2">
+
+        <div class="d-flex align-items-center
+                     gap-2 mb-3">
+            <i class="fas fa-edit"
+               style="color:#8e44ad;
+                      font-size:1rem;"></i>
+            <h6 class="fw-bold mb-0">
+                @Model.W("MainQuestion")
+            </h6>
+        </div>
+
+        <form asp-action="SaveQuestion"
+              method="post"
+              id="questionForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden"
+                   asp-for="QuestionId" />
+            <input type="hidden"
+                   asp-for="SelectedShopId" />
+
+            @* ── Shop ─────────────────────────── *@
+            <div class="mb-3">
+                <label class="section-label">
+                    @Model.W("Shop")
+                </label>
+                @if (Model.IsCompanyAuth &&
+                                Model.IsNew)
+                {
+                    <select asp-for="SelectedShopId"
+                            class="form-select
+                                       form-select-sm"
+                            style="max-width:260px;">
+                        @foreach (var shop in
+                                            Model.Shops)
+                        {
+                            <option value="@shop.ShopId"
+                                    selected="@(Model.SelectedShopId == shop.ShopId)">
+                                @shop.ShopName
+                            </option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <p class="fw-semibold mb-0
+                                   text-primary
+                                   fs-6">
+                        @Model.SelectedShopId
+                    </p>
+                }
+            </div>
+
+            @* ── 3-column: ID / Sort / Required ── *@
+            <div class="row g-2 mb-3">
+                <div class="col-4 col-md-3">
+                    <label class="section-label">
+                        @Model.W("QuestionId")
+                    </label>
+                    <p class="fw-bold text-primary
+                               mb-0"
+                       style="font-size:1.1rem;
+                              line-height:2rem;">
+                        @Model.QuestionId
+                    </p>
+                </div>
+                <div class="col-4 col-md-3">
+                    <label class="section-label"
+                           for="Sort">
+                        @Model.W("SortOrder")
+                    </label>
+                    <input asp-for="Sort"
+                           type="number"
+                           class="form-control
+                                  form-control-sm"
+                           min="0" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="section-label">
+                        @Model.W("Required")
+                    </label>
+                    <div class="d-flex gap-4 mt-1">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="RequiredFlg"
+                                   value="1"
+                                   id="req1"
+                                   checked="@(Model.RequiredFlg == "1")" />
+                            <label class="form-check-label"
+                                   for="req1">
+                                @Model.W("Yes")
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="RequiredFlg"
+                                   value="0"
+                                   id="req0"
+                                   checked="@(Model.RequiredFlg != "1")" />
+                            <label class="form-check-label"
+                                   for="req0">
+                                @Model.W("No")
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ── Question content (all langs) ──── *@
+            <div class="mb-3">
+                <label class="section-label">
+                    @Model.W("QuestionContent")
+                    <span class="text-danger">*</span>
+                </label>
+                @foreach (var lang in Model.Languages)
+                {
+                    bool isFirst = lang.Id == 1;
+                    <div class="lang-block">
+                        <div class="lang-label">
+                            @lang.Flag @lang.Name
+                            @if (isFirst)
+                            {
+                                <span class="text-danger">
+                                    *
+                                </span>
+                            }
+                        </div>
+                        <textarea name="ContentByLang[@lang.Id]"
+                              id="@(isFirst ? "questionContentInput" : $"questionContentInput_{lang.Id}")"
+                              class="form-control
+                                   form-control-sm @(Model.ErrorField == $"question_content_{lang.Id}" ? "input-error" : "")"
+                              rows="2"
+                              placeholder="@lang.Name...">@Model.GetContent(lang.Id)</textarea>
+                    </div>
+                }
+            </div>
+
+            @* ── Type / Digit / Reserve ─────────── *@
+            <div class="row g-2 mb-3">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label class="section-label"
+                           for="ObjectType">
+                        @Model.W("InputType")
+                    </label>
+                    <select asp-for="ObjectType"
+                            class="form-select
+                                   form-select-sm"
+                            id="objectTypeSelect">
+                        <option value="1">
+                            @Model.W("TypeTextbox")
+                        </option>
+                        <option value="2">
+                            @Model.W("TypeTextarea")
+                        </option>
+                        <option value="3">
+                            @Model.W("TypeRadio")
+                        </option>
+                        <option value="4">
+                            @Model.W("TypeCheckbox")
+                        </option>
+                    </select>
+                </div>
+                <div class="col-6 col-sm-3 col-md-4"
+                     id="digitNumberGroup">
+                    <label class="section-label">
+                        @Model.W("MaxChars")
+                        <span class="text-muted"
+                              style="font-weight:400;
+                                     text-transform:
+                                     none;">
+                            (@Model.W("MaxCharsHint"))
+                        </span>
+                    </label>
+                    <input asp-for="DigitNumber"
+                           type="number"
+                           class="form-control
+                                  form-control-sm"
+                           min="0" />
+                </div>
+                <div class="col-6 col-sm-3 col-md-4"
+                     id="reserveGroup">
+                    <label class="section-label">
+                        @Model.W("Reserve")
+                    </label>
+                    <select asp-for="Reserve"
+                            class="form-select
+                                   form-select-sm"
+                            id="reserveSelect">
+                        <option value="">
+                            — @Model.W("No") —
+                        </option>
+                        <option value="2">
+                            Matrix (2)
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            @* ── Remark / matrix columns (all langs) *@
+            <div class="mb-3" id="remarkGroup">
+                <label class="section-label">
+                    @Model.W("RemarkPlaceholder")
+                    <span class="text-danger">*</span>
+                    <span class="text-muted fw-normal"
+                          style="font-size:0.7rem;
+                                 text-transform:none;">
+                        — @Model.W("MatrixHint")
+                    </span>
+                </label>
+                @foreach (var lang in Model.Languages)
+                {
+                    bool isFirst = lang.Id == 1;
+                    <div class="lang-block">
+                        <div class="lang-label">
+                            @lang.Flag @lang.Name
+                            @if (isFirst)
+                            {
+                                <span class="text-danger">
+                                    *
+                                </span>
+                            }
+                        </div>
+                        <input name="RemarkByLang[@lang.Id]"
+                               id="@(isFirst ? "remarkInput" : $"remarkInput_{lang.Id}")"
+                               class="form-control
+                                       form-control-sm @(Model.ErrorField == $"remark_{lang.Id}" ? "input-error" : "")"
+                               value="@Model.GetRemark(lang.Id)"
+                               placeholder="@(isFirst
+                                                               ? "e.g. Bad,Fair,Good,Very Good,Excellent"
+                                                               : lang.Name + "...")" />
+                    </div>
+                }
+                <div class="text-danger mt-1"
+                     id="remarkError"
+                     style="font-size:0.82rem;
+                            display:none;">
+                    @Model.M("MSG_REQUIRED")
+                </div>
+            </div>
+
+            @* ── Footer buttons ─────────────────── *@
+            <div class="d-flex
+                         justify-content-between
+                         align-items-center
+                         flex-wrap gap-2 mt-3
+                         pt-3"
+                 style="border-top:1px solid #f0f0f0;">
+                <a asp-action="List"
+                   asp-route-selectedShopId="@Model.SelectedShopId"
+                   class="btn btn-outline-secondary
+                          btn-sm">
+                    <i class="fas fa-times me-1"></i>
+                    @Model.W("Cancel")
+                </a>
+                <button type="submit"
+                        class="btn btn-save">
+                    <i class="fas fa-save me-1"></i>
+                    @(Model.IsNew
+                                        ? Model.W("CreateQuestion")
+                                        : Model.W("SaveChanges"))
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @* ════════════════════════════════════════════
+       SUB QUESTIONS SECTION
+       Only for existing Matrix questions
+    ════════════════════════════════════════════ *@
+    @if (!Model.IsNew)
+    {
+        <div id="subQuestionsSection">
+
+            <div class="matrix-note">
+                <i class="fas fa-info-circle me-2"></i>
+                @Model.W("MatrixNote")
+            </div>
+
+            <div class="form-card">
+
+                @* ── Sub list header ────────────── *@
+                <div class="sub-section-header">
+                    <div class="d-flex align-items-center
+                                     gap-2">
+                        <i class="fas fa-sitemap"
+                           style="color:#8e44ad;"></i>
+                        <span class="fw-semibold"
+                              style="font-size:0.9rem;">
+                            @Model.W("SubQuestions")
+                        </span>
+                        <span class="badge bg-secondary
+                                          fw-normal">
+                            @Model.SubQuestions.Count
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        @Model.W("SubQuestionsHint")
+                    </small>
+                </div>
+
+                @* ── Sub list ────────────────────── *@
+                @if (!Model.SubQuestions.Any())
+                {
+                    <p class="text-center text-muted
+                                       py-3 mb-0"
+                       style="font-size:0.85rem;">
+                        <i class="fas fa-inbox me-1">
+                        </i>
+                        @Model.M("MSG_NO_DATA")
+                    </p>
+                }
+                else
+                {
+                    <div class="sub-list">
+                        @foreach (var sub in
+                                        Model.SubQuestions)
+                        {
+                            <div class="sub-item">
+                                <span class="sub-id-badge">
+                                    @sub.QuestionSubId
+                                </span>
+                                <span class="sub-content"
+                                      title="@sub.QuestionContent">
+                                    @sub.QuestionContent
+                                </span>
+                                <span class="sub-sort">
+                                    #@sub.Sort
+                                </span>
+                                <div class="sub-actions">
+                                    <a asp-action="Form"
+                                       asp-route-questionId="@Model.QuestionId"
+                                       asp-route-shopId="@Model.SelectedShopId"
+                                       asp-route-editSubId="@sub.QuestionSubId"
+                                       class="btn btn-sm
+                                                          btn-outline-primary"
+                                       style="font-size:
+                                                          0.74rem;
+                                                          padding:
+                                                          2px 7px;">
+                                        <i class="fas
+                                                               fa-edit">
+                                        </i>
+                                    </a>
+                                    <form asp-action="DeleteSubQuestion"
+                                          method="post"
+                                          style="display:
+                                                           inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="questionId"
+                                               value="@sub.QuestionId" />
+                                        <input type="hidden"
+                                               name="shopId"
+                                               value="@sub.ShopId" />
+                                        <input type="hidden"
+                                               name="questionSubId"
+                                               value="@sub.QuestionSubId" />
+                                        <button type="submit"
+                                                class="btn btn-sm
+                                                                   btn-outline-danger"
+                                                style="font-size:
+                                                                   0.74rem;
+                                                                   padding:
+                                                                   2px 7px;"
+                                                onclick="return confirm('@Model.M("MSG_CONFIRM_DELETE_SUB")')">
+                                            <i class="fas
+                                                                   fa-trash">
+                                            </i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+            <hr class="section-divider" />
+
+            @* ── Add/Edit sub form ───────────── *@
+            <div class="add-sub-box">
+                @if (isSubContentError && Model.HasAlert)
+                {
+                    <div class="validation-card validation-error">
+                        <div>
+                            <i class="fas fa-circle-exclamation me-1"></i>
+                            @Model.AlertMsg
+                        </div>
+                    </div>
+                }
+                <div class="add-sub-title">
+                    <i class="fas fa-plus-circle
+                                   me-1"></i>
+                    @(string.IsNullOrEmpty(
+                                        Model.EditingSubId)
+                                        ? Model.W("AddSubQuestion")
+                                        : $"{Model.W("EditSubQuestion")} #{Model.EditingSubId}")
+                    </div>
+
+                    <form asp-action="SaveSubQuestion"
+                          method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden"
+                               asp-for="QuestionId" />
+                        <input type="hidden"
+                               asp-for="SelectedShopId" />
+                        <input type="hidden"
+                               asp-for="ObjectType" />
+                        <input type="hidden"
+                               asp-for="RequiredFlg" />
+                        <input type="hidden"
+                               asp-for="EditingSubId" />
+
+                        @* Sub content — all langs ─── *@
+                        <div class="mb-3">
+                            <label class="section-label">
+                                @Model.W("SubQuestionContent")
+                                <span class="text-danger">
+                                    *
+                                </span>
+                            </label>
+                            @foreach (var lang in
+                                                    Model.Languages)
+                            {
+                                bool isFirst =
+                                lang.Id == 1;
+                                <div class="lang-block">
+                                    <div class="lang-label">
+                                        @lang.Flag
+                                        @lang.Name
+                                        @if (isFirst)
+                                        {
+                                            <span class="text-danger">
+                                                *
+                                            </span>
+                                        }
+                                    </div>
+                                    <input name="SubContentByLang[@lang.Id]"
+                                           id="@(isFirst ? "subContentInput" : $"subContentInput_{lang.Id}")"
+                                           class="form-control
+                                                       form-control-sm @(Model.ErrorField == $"sub_content_{lang.Id}" ? "input-error" : "")"
+                                           value="@Model.GetSubContent(lang.Id)"
+                                           placeholder="@lang.Name..." />
+                                </div>
+                            }
+                    </div>
+
+                    @* Sort + Add button ───────── *@
+                    <div class="sort-add-row">
+                        <div class="sort-field">
+                            <label class="section-label">
+                                @Model.W("Sort")
+                            </label>
+                            <input asp-for="SubSort"
+                                   type="number"
+                                   class="form-control
+                                              form-control-sm"
+                                   min="0" />
+                        </div>
+                        <button type="submit"
+                                class="btn
+                                           btn-add-sub">
+                            <i class="fas fa-plus
+                                           me-1"></i>
+                            @(string.IsNullOrEmpty(
+                                                        Model.EditingSubId)
+                                                        ? Model.W("Add")
+                                                        : Model.W("Update"))
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        @* ── Manage answers button ───────────────
+           Radio/Checkbox WITHOUT matrix only ── *@
+        <div id="manageAnswersSection">
+            <div class="text-center my-3">
+                <a asp-action="AnswerForm"
+                   asp-route-questionId="@Model.QuestionId"
+                   asp-route-shopId="@Model.SelectedShopId"
+                   class="btn btn-outline-success">
+                    <i class="fas fa-list me-2"></i>
+                    @Model.W("ManageAnswers")
+                </a>
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/question-form.js" asp-append-version="true"></script>
+}

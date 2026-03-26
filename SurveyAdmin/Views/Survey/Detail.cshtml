@@ -1,0 +1,243 @@
+@model SurveyAdmin.ViewModels.Survey.SurveyDetailViewModel
+@{
+    ViewData["Title"] = Model.W("SurveyDetail");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var survey = Model.Detail?.Survey;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/survey-detail.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h5>
+        <i class="fas fa-eye me-2"></i>
+        @Model.W("SurveyDetail")
+        — #@survey?.SurveyId
+    </h5>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (survey != null)
+        {
+            <a asp-action="Form"
+               asp-route-surveyId="@survey.SurveyId"
+               class="btn btn-sm btn-warning">
+                <i class="fas fa-edit me-1"></i>
+                @Model.W("Edit")
+            </a>
+        }
+        <a asp-action="List"
+           class="btn btn-sm btn-light">
+            <i class="fas fa-arrow-left me-1"></i>
+            @Model.W("BackToList")
+        </a>
+    </div>
+</div>
+
+<div class="container-fluid py-2 px-2 px-md-3">
+
+    @if (survey == null)
+    {
+        <div class="alert alert-warning mt-2">
+            @Model.M("MSG_SURVEY_NOT_FOUND")
+        </div>
+    }
+    else
+    {
+        @* ── Survey info ─────────────────────── *@
+        <div class="info-card">
+            <div class="info-row">
+                <span class="info-label">
+                    @Model.W("Shop")
+                </span>
+                <span>@survey.ShopName</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">
+                    @Model.W("MailAddress")
+                </span>
+                <span>
+                    @(string.IsNullOrEmpty(
+                                    survey.MailAddress)
+                                    ? "—"
+                                    : survey.MailAddress)
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">
+                    @Model.W("Date")
+                </span>
+                <span>@survey.ProcessDtm</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">
+                    @Model.W("Status")
+                </span>
+                <span>
+                    @if (survey.CheckFlg == "1")
+                    {
+                        <span class="badge badge-checked">
+                            <i class="fas fa-check me-1">
+                            </i>@Model.W("Checked")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge
+                                             badge-unchecked">
+                            @Model.W("Pending")
+                        </span>
+                    }
+                </span>
+            </div>
+            @if (!string.IsNullOrEmpty(survey.Remark))
+            {
+                <div class="info-row">
+                    <span class="info-label">
+                        @Model.W("Remark")
+                    </span>
+                    <span>@survey.Remark</span>
+                </div>
+            }
+        </div>
+
+        @* ── Responses ───────────────────────── *@
+        <div class="info-card">
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-list me-2
+                               text-primary"></i>
+                @Model.W("SurveyResponses")
+            </h6>
+
+            @{
+                int qNum = 0;
+            }
+
+            @foreach (var q in Model.Detail.Questions)
+            {
+                qNum++;
+                var subQs = Model.Detail.SubQuestions
+                .Where(s =>
+                s.QuestionId == q.QuestionId)
+                .OrderBy(s => s.Sort)
+                .ThenBy(s => s.QuestionSubId)
+                .ToList();
+
+                <div class="q-card">
+                    <p class="fw-semibold mb-2
+                                       d-flex align-items-start">
+                        <span class="q-number">@qNum</span>
+                        <span>@q.QuestionContent</span>
+                    </p>
+
+                    @if (q.Reserve == "2" && subQs.Any())
+                    {
+                        var labels = (q.Remark ?? "")
+                        .Split(',',
+                        StringSplitOptions
+                        .RemoveEmptyEntries);
+
+                        <div class="matrix-scroll">
+                            <table class="table
+                                                      table-bordered
+                                                      table-sm mt-1">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            @Model.W("Item")
+                                        </th>
+                                        @foreach (
+                                                                    var lbl
+                                                                    in labels)
+                                        {
+                                            <th class="text-center">
+                                                @lbl
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (
+                                                            var sub in subQs)
+                                    {
+                                        var ans =
+                                        Model.Detail
+                                        .Answers
+                                        .FirstOrDefault(
+                                        a =>
+                                        a.QuestionId ==
+                                        sub.QuestionId
+                                        &&
+                                        a.QuestionSubId ==
+                                        sub.QuestionSubId);
+
+                                        <tr>
+                                            <td>
+                                                @sub.QuestionContent
+                                            </td>
+                                            @for (int col = 1;
+                                                                        col <=
+                                                                        labels.Length;
+                                                                        col++)
+                                            {
+                                                bool sel =
+                                                ans?.AnswerId
+                                                .HasValue
+                                                == true &&
+                                                ans.AnswerId
+                                                .Value ==
+                                                col;
+
+                                                <td class="text-center">
+                                                    @if (ans == null)
+                                                    {
+                                                        <span class="text-muted">—</span>
+                                                    }
+                                                    else if (sel)
+                                                    {
+                                                        <i class="fas fa-check text-success fw-bold"></i>
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        var answers =
+                        Model.Detail.Answers
+                        .Where(a =>
+                        a.QuestionId ==
+                        q.QuestionId &&
+                        string.IsNullOrEmpty(
+                        a.QuestionSubId))
+                        .ToList();
+
+                        if (!answers.Any())
+                        {
+                            <span class="text-muted"
+                                  style="font-size:
+                                                         0.85rem;">
+                                —
+                            </span>
+                        }
+                        else
+                        {
+                            foreach (var a in answers)
+                            {
+                                <span class="answer-badge">
+                                    @(string.IsNullOrEmpty(
+                                                    a.Answer)
+                                                    ? "—" : a.Answer)
+                                </span>
+                            }
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+
+</div>

@@ -1,0 +1,165 @@
+@model SurveyAdmin.ViewModels.Survey.SurveyFormViewModel
+@{
+    ViewData["Title"] = Model.W("EditSurvey");
+    var survey = Model.Detail?.Survey;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/survey-form.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h5>
+        <i class="fas fa-edit me-2"></i>
+        @Model.W("EditSurvey")
+        — #@survey?.SurveyId
+    </h5>
+    <a asp-action="List"
+       class="btn btn-sm btn-light">
+        <i class="fas fa-arrow-left me-1"></i>
+        @Model.W("BackToList")
+    </a>
+</div>
+
+<div class="container-fluid px-2 px-md-3">
+
+    @if (survey == null)
+    {
+        <div class="alert alert-warning mt-2">
+            @Model.M("MSG_SURVEY_NOT_FOUND")
+        </div>
+    }
+    else
+    {
+        <div class="edit-card">
+
+            <div class="info-block">
+                <div class="info-row">
+                    <span class="info-label">
+                        @Model.W("Shop")
+                    </span>
+                    <span>@survey.ShopName</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">
+                        @Model.W("MailAddress")
+                    </span>
+                    <span>
+                        @(string.IsNullOrEmpty(
+                                            survey.MailAddress)
+                                            ? "—"
+                                            : survey.MailAddress)
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">
+                        @Model.W("Date")
+                    </span>
+                    <span>@survey.ProcessDtm</span>
+                </div>
+            </div>
+
+            @if (Model.HasError)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle
+                                       me-1"></i>
+                    @Model.ErrorMsg
+                </div>
+            }
+
+        <form asp-action="Form" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden"
+                   name="surveyId"
+                   value="@survey.SurveyId" />
+
+            @* ── Review status ─────────────── *@
+            <div class="mb-3">
+                <label class="section-label">
+                    @Model.W("ReviewStatus")
+                </label>
+                <div class="d-flex gap-4 mt-1
+                                 flex-wrap">
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="checkFlg"
+                               value="1"
+                               id="chk1"
+                               @(survey.CheckFlg == "1"
+                                                              ? "checked" : "") />
+                            <label class="form-check-label"
+                                   for="chk1">
+                                <span class="text-success
+                                                 fw-semibold">
+                                    <i class="fas fa-check
+                                                   me-1"></i>
+                                    @Model.W("Checked")
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="checkFlg"
+                                   value="0"
+                                   id="chk0"
+                                   @(survey.CheckFlg != "1"
+                                                                  ? "checked" : "") />
+                            <label class="form-check-label"
+                                   for="chk0">
+                                <span class="text-warning
+                                                 fw-semibold">
+                                    @Model.W("Pending")
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Remark ────────────────────── *@
+                <div class="mb-4">
+                    <label class="section-label">
+                        @Model.W("Remark")
+                        <span class="text-muted fw-normal"
+                              style="text-transform:none;">
+                            (@Model.W("RemarkMaxChars"))
+                        </span>
+                    </label>
+                    <textarea class="form-control"
+                          name="remark"
+                          rows="3"
+                          maxlength="100">@survey.Remark</textarea>
+                    <div class="text-end text-muted"
+                         style="font-size:0.78rem;"
+                         id="remarkCount">
+                        @(survey.Remark?.Length ?? 0)/100
+                    </div>
+                </div>
+
+                <div class="d-flex
+                                 justify-content-between
+                                 flex-wrap gap-2">
+                    <a asp-action="Detail"
+                       asp-route-surveyId="@survey.SurveyId"
+                       class="btn btn-outline-secondary
+                                  btn-sm">
+                        <i class="fas fa-eye me-1"></i>
+                        @Model.W("ViewDetail")
+                    </a>
+                    <button type="submit"
+                            class="btn btn-save btn-sm">
+                        <i class="fas fa-save me-2"></i>
+                        @Model.W("SaveChanges")
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/survey-form.js" asp-append-version="true"></script>
+}

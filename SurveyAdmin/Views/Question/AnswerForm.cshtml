@@ -1,0 +1,295 @@
+@model SurveyAdmin.ViewModels.Question.AnswerFormViewModel
+@{
+    ViewData["Title"] = Model.W("ManageAnswersTitle");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/question-answer-form.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h5>
+        <i class="fas fa-list me-2"></i>
+        @Model.W("ManageAnswersTitle")
+        <span style="opacity:0.75;
+                     font-size:0.82rem;
+                     margin-left:6px;">
+            — Q.@Model.QuestionId
+        </span>
+    </h5>
+    <a asp-action="List"
+       asp-route-selectedShopId="@Model.SelectedShopId"
+       class="btn btn-sm btn-light">
+        <i class="fas fa-arrow-left me-1"></i>
+        @Model.W("BackToQuestions")
+    </a>
+</div>
+
+<div id="answerFormRoot"
+     data-error-field="@Model.ErrorField"
+     class="container-fluid py-2 px-2 px-md-3"
+     style="max-width:660px;">
+
+    @if (Model.HasAlert)
+    {
+        <div class="validation-card validation-info mt-2">
+            <div>
+                <i class="fas fa-circle-check me-1"></i>
+                @Model.AlertMsg
+            </div>
+        </div>
+    }
+
+    @* ── Question info ─────────────────────── *@
+    @if (Model.Question != null)
+    {
+        <div class="content-card mt-2">
+            <p class="section-label mb-1">
+                @Model.W("Question")
+            </p>
+            <p class="mb-0"
+               style="font-size:0.9rem;
+                          color:#2d3748;">
+                @Model.Question.QuestionContent
+            </p>
+        </div>
+    }
+
+    @* ── Current answers ─────────────────────── *@
+    <div class="content-card">
+        <div class="d-flex align-items-center
+                     justify-content-between mb-3">
+            <div class="d-flex align-items-center
+                         gap-2">
+                <i class="fas fa-list-ul
+                           text-success"></i>
+                <span class="fw-semibold"
+                      style="font-size:0.9rem;">
+                    @Model.W("CurrentAnswers")
+                </span>
+                <span class="badge bg-secondary
+                              fw-normal">
+                    @Model.Answers.Count
+                </span>
+            </div>
+        </div>
+
+        @if (!Model.Answers.Any())
+        {
+            <p class="text-center text-muted py-3
+                           mb-0"
+               style="font-size:0.85rem;">
+                <i class="fas fa-inbox me-1"></i>
+                @Model.W("NoAnswersYet")
+            </p>
+        }
+        else
+        {
+            <div class="answer-list">
+                @foreach (var ans in Model.Answers
+                            .OrderBy(a => a.Sort)
+                            .ThenBy(a => a.AnswerId))
+                {
+                    <div class="answer-item">
+                        <span class="answer-id-badge">
+                            #@ans.AnswerId
+                        </span>
+                        <span class="answer-text">
+                            @ans.AnswerContent
+                        </span>
+                        <span class="answer-sort-label">
+                            Sort: @ans.Sort
+                        </span>
+                        <div class="answer-btns">
+                            <a asp-action="AnswerForm"
+                               asp-route-questionId="@Model.QuestionId"
+                               asp-route-shopId="@Model.SelectedShopId"
+                               asp-route-answerId="@ans.AnswerId"
+                               class="btn btn-sm
+                                              btn-outline-primary"
+                               style="font-size:0.74rem;
+                                              padding:3px 8px;">
+                                <i class="fas fa-edit">
+                                </i>
+                            </a>
+                            <form asp-action="DeleteAnswer"
+                                  method="post"
+                                  style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden"
+                                       name="questionId"
+                                       value="@Model.QuestionId" />
+                                <input type="hidden"
+                                       name="answerId"
+                                       value="@ans.AnswerId" />
+                                <input type="hidden"
+                                       name="shopId"
+                                       value="@Model.SelectedShopId" />
+                                <button type="submit"
+                                        class="btn btn-sm
+                                                       btn-outline-danger"
+                                        style="font-size:
+                                                       0.74rem;
+                                                       padding:
+                                                       3px 8px;"
+                                        onclick="return confirm('@Model.M("MSG_CONFIRM_DELETE_ANS")')">
+                                    <i class="fas
+                                                       fa-trash">
+                                    </i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* ── Add / Edit form ──────────────────────── *@
+    <div class="content-card">
+
+        <div class="edit-box-header">
+            <i class="fas fa-plus-circle
+                       text-success"></i>
+            <span class="edit-title">
+                @(Model.IsNew
+                                ? Model.W("AddNewAnswer")
+                                : $"{Model.W("Edit")} #{Model.AnswerId}")
+            </span>
+        </div>
+
+        @if (Model.HasError)
+        {
+            <div class="validation-card validation-error">
+                <div>
+                    <i class="fas fa-circle-exclamation me-1"></i>
+                    @Model.ErrorMsg
+                </div>
+            </div>
+        }
+
+        <form asp-action="SaveAnswer" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden"
+                   asp-for="QuestionId" />
+            <input type="hidden"
+                   asp-for="AnswerId" />
+            <input type="hidden"
+                   asp-for="SelectedShopId" />
+
+            @* ── Answer ID + Sort (side by side) ─ *@
+            <div class="id-sort-row">
+                <div>
+                    <label class="section-label">
+                        @Model.W("AnswerId")
+                    </label>
+                    <div class="id-display">
+                        #@Model.AnswerId
+                    </div>
+                </div>
+                <div>
+                    <label class="section-label"
+                           for="Sort">
+                        @Model.W("SortOrder")
+                    </label>
+                    <input asp-for="Sort"
+                           type="number"
+                           class="form-control
+                                  form-control-sm"
+                           min="0" />
+                </div>
+            </div>
+
+            @* ── Answer content (all langs) ─────── *@
+            <div class="mb-3">
+                <label class="section-label">
+                    @Model.W("AnswerContent")
+                    <span class="text-danger">*</span>
+                </label>
+                @foreach (var lang in Model.Languages)
+                {
+                    bool isFirst = lang.Id == 1;
+                    <div class="lang-block">
+                        <div class="lang-label">
+                            @lang.Flag @lang.Name
+                            @if (isFirst)
+                            {
+                                <span class="text-danger">
+                                    *
+                                </span>
+                            }
+                        </div>
+                        <input name="ContentByLang[@lang.Id]"
+                               class="form-control
+                                       form-control-sm @(Model.ErrorField == $"answer_content_{lang.Id}" ? "input-error" : "")"
+                               id="@(isFirst ? "answerContentInput" : $"answerContentInput_{lang.Id}")"
+                               value="@Model.GetContent(lang.Id)"
+                               placeholder="@lang.Name..." />
+                    </div>
+                }
+            </div>
+
+            @* ── Remark (all langs) ─────────────── *@
+            <div class="mb-4">
+                <label class="section-label">
+                    @Model.W("Remark")
+                    <span class="text-muted fw-normal"
+                          style="text-transform:none;">
+                        (@Model.W("Optional"))
+                    </span>
+                </label>
+                @foreach (var lang in Model.Languages)
+                {
+                    <div class="lang-block">
+                        <div class="lang-label">
+                            @lang.Flag @lang.Name
+                        </div>
+                        <input name="RemarkByLang[@lang.Id]"
+                               class="form-control
+                                       form-control-sm @(Model.ErrorField == $"answer_remark_{lang.Id}" ? "input-error" : "")"
+                               id="@(lang.Id == 1 ? "answerRemarkInput" : $"answerRemarkInput_{lang.Id}")"
+                               value="@Model.GetRemark(lang.Id)"
+                               placeholder="optional" />
+                    </div>
+                }
+            </div>
+
+            @* ── Buttons ────────────────────────── *@
+            <div class="d-flex
+                         justify-content-between
+                         align-items-center
+                         flex-wrap gap-2
+                         pt-3"
+                 style="border-top:1px solid #f0f0f0;">
+                @if (!Model.IsNew)
+                {
+                    <a asp-action="AnswerForm"
+                       asp-route-questionId="@Model.QuestionId"
+                       asp-route-shopId="@Model.SelectedShopId"
+                       class="btn btn-outline-secondary
+                                  btn-sm">
+                        <i class="fas fa-plus me-1"></i>
+                        @Model.W("AddNewInstead")
+                    </a>
+                }
+                else
+                {
+                    <span></span>
+                }
+                <button type="submit"
+                        class="btn btn-save">
+                    <i class="fas fa-save me-1"></i>
+                    @(Model.IsNew
+                                        ? Model.W("AddAnswer")
+                                        : Model.W("SaveChanges"))
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/question-answer-form.js" asp-append-version="true"></script>
+}

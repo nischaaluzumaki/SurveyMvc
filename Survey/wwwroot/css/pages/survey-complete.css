@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 1.5rem 1rem;
+}
+.complete-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.check-circle {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+}
+.check-circle i { color: white; font-size: 2.2rem; }
+.complete-card h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.6rem;
+}
+.survey-id-badge {
+    background: #f0f2ff;
+    color: #4c51bf;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: inline-block;
+    margin: 0.8rem 0 1.5rem;
+}
+.submitted-at { font-size: 0.8rem; color: #a0aec0; margin-bottom: 1.5rem; }
+.btn-another {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 4px 15px rgba(102,126,234,0.35);
+}
+.btn-another:hover { opacity: 0.9; color: white; transform: translateY(-1px); }
+.lang-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #f0f2f5;
+}
+.lang-btn {
+    background: #f7f8ff;
+    border: 1.5px solid #e2e8f0;
+    color: #4c51bf;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.lang-btn:hover { background: #eef0ff; color: #4c51bf; }
+@media (max-width: 400px) {
+    .complete-card { padding: 2rem 1.5rem; }
+    .check-circle { width: 70px; height: 70px; }
+}

@@ -1,0 +1,11 @@
+.page-header { background: linear-gradient(135deg, #2c3e50, #8e44ad); }
+.filter-card { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); padding: 1rem; margin-bottom: 1rem; }
+.sub-row { background: #f8f9ff !important; }
+.sub-row td:first-child { padding-left: 1.5rem; color: #6c757d; }
+.btn-sm-action { display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; border: none; color: white; text-decoration: none; line-height: 1.6; cursor: pointer; white-space: nowrap; }
+.btn-sm-action:hover { opacity: 0.85; color: white; }
+.actions-cell { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+.q-mobile-card { background: white; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); padding: 0.85rem 1rem; margin-bottom: 0.6rem; border: 1px solid #eee; }
+.q-mobile-card.is-sub { background: #f8f9ff; border-left: 3px solid #8e44ad; margin-left: 1rem; }
+.q-mobile-card .q-meta { font-size: 0.78rem; color: #718096; margin-top: 3px; }
+.q-mobile-card .q-actions { display: flex; gap: 5px; margin-top: 0.55rem; flex-wrap: wrap; }

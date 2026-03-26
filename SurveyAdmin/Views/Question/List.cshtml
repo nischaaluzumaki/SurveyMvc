@@ -1,0 +1,431 @@
+@model SurveyAdmin.ViewModels.Question.QuestionListViewModel
+@{
+    ViewData["Title"] = Model.W("QuestionManagement");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/question-list.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <h5>
+        <i class="fas fa-question-circle me-2"></i>
+        @Model.W("QuestionManagement")
+    </h5>
+    <a href="/Question/List"
+       class="btn btn-sm btn-light">
+        <i class="fas fa-sync me-1"></i>
+        @Model.W("Refresh")
+    </a>
+</div>
+
+<div class="container-fluid py-2 px-2 px-md-3">
+
+    @if (Model.HasAlert)
+    {
+        <div class="alert alert-success
+                    alert-dismissible fade show
+                    alert-section mt-2">
+            <i class="fas fa-check-circle me-1"></i>
+            @Model.AlertMsg
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ── Shop filter (company auth only) ──── *@
+    @if (Model.IsCompanyAuth)
+    {
+        <div class="filter-card">
+            <form asp-action="List"
+                  method="get"
+                  class="d-flex align-items-end
+                         gap-2 flex-wrap">
+                <div class="flex-grow-1"
+                     style="min-width:180px;
+                            max-width:280px;">
+                    <label class="section-label">
+                        @Model.W("SelectShop")
+                    </label>
+                    <select name="selectedShopId"
+                            class="form-select
+                                   form-select-sm">
+                        @foreach (var shop in
+                            Model.Shops)
+                        {
+                            <option value="@shop.ShopId"
+                                    selected="@(Model.SelectedShopId == shop.ShopId)">
+                                @shop.ShopName
+                            </option>
+                        }
+                    </select>
+                </div>
+                <button type="submit"
+                        class="btn btn-primary btn-sm">
+                    <i class="fas fa-search me-1"></i>
+                    @Model.W("Load")
+                </button>
+            </form>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between
+                 align-items-center mb-2 flex-wrap
+                 gap-2">
+        <h6 class="fw-bold mb-0">
+            @Model.W("QuestionList"):
+            <span class="text-primary">
+                @Model.SelectedShopId
+            </span>
+        </h6>
+        <a asp-action="Form"
+           asp-route-shopId="@Model.SelectedShopId"
+           class="btn btn-sm btn-success">
+            <i class="fas fa-plus me-1"></i>
+            @Model.W("NewQuestion")
+        </a>
+    </div>
+
+    @* ── Desktop table ───────────────────── *@
+    <div class="table-responsive-card
+                d-none d-md-block">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>@Model.W("QuestionId")</th>
+                    <th>@Model.W("SubId")</th>
+                    <th>@Model.W("QuestionContent")</th>
+                    <th>@Model.W("Type")</th>
+                    <th>@Model.W("Required")</th>
+                    <th>@Model.W("Digit")</th>
+                    <th>@Model.W("Sort")</th>
+                    <th style="width:160px;">
+                        @Model.W("Actions")
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Questions.Any())
+                {
+                    <tr>
+                        <td colspan="8"
+                            class="text-center
+                                   text-muted py-4">
+                            <i class="fas fa-inbox me-2">
+                            </i>
+                            @Model.M("MSG_NO_DATA")
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var q in Model.Questions
+                    .OrderBy(x => x.Sort)
+                    .ThenBy(x => x.QuestionId)
+                    .ThenBy(x => x.QuestionSubId))
+                {
+                    bool isSub =
+                        !string.IsNullOrEmpty(
+                            q.QuestionSubId);
+                    bool isMatrix =
+                        q.ObjectType == "3" &&
+                        q.Reserve    == "2";
+                    bool showAnswers =
+                        (q.ObjectType == "3" ||
+                         q.ObjectType == "4") &&
+                        !isMatrix && !isSub;
+
+                    string typeBadge =
+                        q.ObjectType switch
+                        {
+                            "1" => "type-1",
+                            "2" => "type-2",
+                            "3" => "type-3",
+                            "4" => "type-4",
+                            _   => "type-1"
+                        };
+
+                    string typeName =
+                        q.ObjectType switch
+                        {
+                            "1" => Model.W("TypeTextbox"),
+                            "2" => Model.W("TypeTextarea"),
+                            "3" => Model.W("TypeRadio"),
+                            "4" => Model.W("TypeCheckbox"),
+                            _   => q.ObjectType
+                        };
+
+                    if (isMatrix && !isSub)
+                        typeName += " ★";
+
+                    <tr class="@(isSub
+                                  ? "sub-row" : "")">
+                        <td>
+                            @if (!isSub)
+                            {
+                                <strong>
+                                    @q.QuestionId
+                                </strong>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    └ @q.QuestionId
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            @(string.IsNullOrEmpty(
+                                q.QuestionSubId)
+                                ? "—"
+                                : q.QuestionSubId)
+                        </td>
+                        <td>@q.QuestionContent</td>
+                        <td>
+                            <span class="badge-type
+                                         @typeBadge">
+                                @typeName
+                            </span>
+                        </td>
+                        <td>
+                            @if (q.RequiredFlg == "1")
+                            {
+                                <i class="fas fa-check
+                                           text-success">
+                                </i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-minus
+                                           text-muted">
+                                </i>
+                            }
+                        </td>
+                        <td>
+                            @(q.DigitNumber > 0
+                                ? q.DigitNumber
+                                    .ToString()
+                                : "—")
+                        </td>
+                        <td>@q.Sort</td>
+                        <td>
+                            <div class="actions-cell">
+                                @if (!isSub)
+                                {
+                                    <a asp-action="Form"
+                                       asp-route-questionId="@q.QuestionId"
+                                       asp-route-shopId="@q.ShopId"
+                                       class="btn-sm-action"
+                                       style="background:#3498db;"
+                                       title="@Model.W("Edit")">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Form"
+                                       asp-route-questionId="@q.QuestionId"
+                                       asp-route-shopId="@q.ShopId"
+                                       asp-route-editSubId="@q.QuestionSubId"
+                                       class="btn-sm-action"
+                                       style="background:#8e44ad;"
+                                       title="@Model.W("Edit")">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                @if (showAnswers)
+                                {
+                                    <a asp-action="AnswerForm"
+                                       asp-route-questionId="@q.QuestionId"
+                                       asp-route-shopId="@q.ShopId"
+                                       class="btn-sm-action"
+                                       style="background:#27ae60;"
+                                       title="@Model.W("ManageAnswers")">
+                                        <i class="fas fa-list"></i>
+                                    </a>
+                                }
+                                @if (!isSub)
+                                {
+                                    <form asp-action="Delete"
+                                          method="post"
+                                          style="display:inline;
+                                                 margin:0;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="questionId"
+                                               value="@q.QuestionId" />
+                                        <input type="hidden"
+                                               name="shopId"
+                                               value="@q.ShopId" />
+                                        <input type="hidden"
+                                               name="questionSubId"
+                                               value="@q.QuestionSubId" />
+                                        <input type="hidden"
+                                               name="languageId"
+                                               value="@q.LanguageId" />
+                                        <button type="submit"
+                                                class="btn-sm-action"
+                                                style="background:#e74c3c;"
+                                                title="@Model.W("Delete")"
+                                                onclick="return confirm('@Model.M("MSG_CONFIRM_DELETE_Q")')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* ── Mobile cards ────────────────────── *@
+    <div class="d-md-none">
+        @if (!Model.Questions.Any())
+        {
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-inbox me-2"></i>
+                @Model.M("MSG_NO_DATA")
+            </div>
+        }
+
+        @foreach (var q in Model.Questions
+            .OrderBy(x => x.Sort)
+            .ThenBy(x => x.QuestionId)
+            .ThenBy(x => x.QuestionSubId))
+        {
+            bool isSub =
+                !string.IsNullOrEmpty(
+                    q.QuestionSubId);
+            bool isMatrix =
+                q.ObjectType == "3" &&
+                q.Reserve    == "2";
+            bool showAnswers =
+                (q.ObjectType == "3" ||
+                 q.ObjectType == "4") &&
+                !isMatrix && !isSub;
+
+            string typeName =
+                q.ObjectType switch
+                {
+                    "1" => Model.W("TypeTextbox"),
+                    "2" => Model.W("TypeTextarea"),
+                    "3" => Model.W("TypeRadio"),
+                    "4" => Model.W("TypeCheckbox"),
+                    _   => q.ObjectType
+                };
+
+            if (isMatrix && !isSub)
+                typeName += " ★";
+
+            <div class="q-mobile-card
+                         @(isSub ? "is-sub" : "")">
+                <div class="d-flex justify-content-between
+                             align-items-start">
+                    <strong style="font-size:0.88rem;">
+                        @if (isSub)
+                        {
+                            <span class="text-muted">└</span>
+                        }
+                        Q@(q.QuestionId)
+                        @if (!string.IsNullOrEmpty(
+                            q.QuestionSubId))
+                        {
+                            <span class="text-muted">
+                                .@q.QuestionSubId
+                            </span>
+                        }
+                    </strong>
+                    <span class="badge-type
+                                 @(q.ObjectType switch {
+                                     "1" => "type-1",
+                                     "2" => "type-2",
+                                     "3" => "type-3",
+                                     "4" => "type-4",
+                                     _   => "type-1"
+                                 })">
+                        @typeName
+                    </span>
+                </div>
+                <div style="font-size:0.88rem;
+                            margin-top:4px;">
+                    @q.QuestionContent
+                </div>
+                <div class="q-meta">
+                    @Model.W("Sort"): @q.Sort
+                    @if (q.RequiredFlg == "1")
+                    {
+                        <span class="ms-2 text-danger">
+                            ● @Model.W("Required")
+                        </span>
+                    }
+                </div>
+                <div class="q-actions">
+                    @if (!isSub)
+                    {
+                        <a asp-action="Form"
+                           asp-route-questionId="@q.QuestionId"
+                           asp-route-shopId="@q.ShopId"
+                           class="btn-sm-action"
+                           style="background:#3498db;">
+                            <i class="fas fa-edit me-1"></i>
+                            @Model.W("Edit")
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Form"
+                           asp-route-questionId="@q.QuestionId"
+                           asp-route-shopId="@q.ShopId"
+                           asp-route-editSubId="@q.QuestionSubId"
+                           class="btn-sm-action"
+                           style="background:#8e44ad;">
+                            <i class="fas fa-edit me-1"></i>
+                            @Model.W("Edit")
+                        </a>
+                    }
+                    @if (showAnswers)
+                    {
+                        <a asp-action="AnswerForm"
+                           asp-route-questionId="@q.QuestionId"
+                           asp-route-shopId="@q.ShopId"
+                           class="btn-sm-action"
+                           style="background:#27ae60;">
+                            <i class="fas fa-list me-1"></i>
+                            @Model.W("ManageAnswers")
+                        </a>
+                    }
+                    @if (!isSub)
+                    {
+                        <form asp-action="Delete"
+                              method="post"
+                              style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden"
+                                   name="questionId"
+                                   value="@q.QuestionId" />
+                            <input type="hidden"
+                                   name="shopId"
+                                   value="@q.ShopId" />
+                            <input type="hidden"
+                                   name="questionSubId"
+                                   value="@q.QuestionSubId" />
+                            <input type="hidden"
+                                   name="languageId"
+                                   value="@q.LanguageId" />
+                            <button type="submit"
+                                    class="btn-sm-action"
+                                    style="background:#e74c3c;"
+                                    onclick="return confirm('@Model.M("MSG_CONFIRM_DELETE_Q")')">
+                                <i class="fas fa-trash me-1"></i>
+                                @Model.W("Delete")
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
